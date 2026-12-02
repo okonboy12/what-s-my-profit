@@ -1,10 +1,3 @@
-      - name: Cache Buildozer
-        uses: actions/cache@v4
-        with:
-          path: ~/.buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
 name: Build Android APK
 
 on:
@@ -44,12 +37,21 @@ jobs:
             sed -i 's/^android.ndk\s*=.*/android.ndk = 25b/' buildozer.spec
           fi
 
+      - name: Cache Buildozer
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-${{ runner.os }}-
+
       - name: Build Android APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           export ANDROID_API="33"
           export ANDROID_NDK_VERSION="25b"
-          yes | buildozer android debug
+          set -o pipefail
+          yes | buildozer android debug 2>&1 | tee buildozer.log | tail -n 80
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
