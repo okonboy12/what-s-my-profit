@@ -28,9 +28,20 @@ jobs:
           pip install --upgrade pip
           pip install --user --upgrade buildozer cython==0.29.36 virtualenv setuptools wheel
 
+      - name: Configure buildozer.spec for Android API 33 and NDK 25b
+        run: |
+          if [ -f buildozer.spec ]; then
+            sed -i 's/^#\s*android.api\s*=.*/android.api = 33/' buildozer.spec
+            sed -i 's/^android.api\s*=.*/android.api = 33/' buildozer.spec
+            sed -i 's/^#\s*android.ndk\s*=.*/android.ndk = 25b/' buildozer.spec
+            sed -i 's/^android.ndk\s*=.*/android.ndk = 25b/' buildozer.spec
+          fi
+
       - name: Build Android APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          export ANDROID_API="33"
+          export ANDROID_NDK_VERSION="25b"
           yes | buildozer android debug
 
       - name: Upload APK artifact
