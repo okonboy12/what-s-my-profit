@@ -52,7 +52,7 @@ jobs:
         run: |
           unset ANDROID_SDK_ROOT ANDROID_NDK_ROOT ANDROID_NDK_HOME ANDROID_NDK ANDROID_NDK_LATEST_HOME ANDROID_HOME ANDROIDSDK
           rm -rf .buildozer/android/platform/build-*
-          buildozer -v android debug
+          buildozer android debug 2>&1 | tee build.log || (echo "=== LAST 30 LINES ===" && tail -n 30 build.log && exit 1)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
