@@ -10,6 +10,12 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
 
+    env:
+      ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
+      ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
+      ANDROID_API: "33"
+      ANDROID_MINAPI: "21"
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,9 +37,9 @@ jobs:
           path: |
             ~/.buildozer
             ~/.gradle
-          key: buildozer-${{ runner.os }}-py311-api33-v2-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-${{ runner.os }}-py311-api33-v3-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-${{ runner.os }}-py311-api33-v2-
+            buildozer-${{ runner.os }}-py311-api33-v3-
 
       - name: Install system dependencies
         run: |
@@ -43,9 +49,10 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake \
             libffi-dev libssl-dev automake libltdl-dev
 
-      - name: Install Android SDK platform and build-tools
+      - name: Install Android SDK cmdline-tools and packages
         run: |
-          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          set -e
+          SDK_DIR="$ANDROID_SDK_ROOT"
           mkdir -p "$SDK_DIR/cmdline-tools"
           cd "$SDK_DIR/cmdline-tools"
           curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
@@ -65,9 +72,6 @@ jobs:
           pip install --upgrade buildozer "cython<3.0"
 
       - name: Build with Buildozer
-        env:
-          ANDROID_API: "33"
-          ANDROID_MINAPI: "21"
         run: |
           set -e
           buildozer android debug
